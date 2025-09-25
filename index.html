@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f0f0;
+            color: #333;
+            transition: background 0.3s, color 0.3s;
+            display: flex;
+        }
+
+        /* Dark mode styles */
+        body.dark-mode {
+            background: #1a1a1a;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .sidebar {
+            background: #2d2d2d;
+            border-right-color: #444;
+        }
+
+        body.dark-mode .quote-box {
+            background: #333;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .auth-container {
+            background: #2d2d2d;
+            color: #f0f0f0;
+        }
+
+        body.dark-mode .auth-form {
+            background: #333;
+        }
+
+        body.dark-mode .auth-form input {
+            background: #444;
+            color: #f0f0f0;
+            border-color: #666;
+        }
+
+        body.dark-mode .music-player {
+            background: #333;
+            border-color: #555;
+        }
+
+        body.dark-mode .day-group h3 {
+            color: #f0f0f0;
+            border-bottom-color: #555;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .auth-form {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-form h2 {
+            margin-bottom: 30px;
+            color: #6200ee;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s, background 0.3s, color 0.3s;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: #6200ee;
+        }
+
+        .auth-form button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            background: #6200ee;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .auth-form button:hover {
+            background: #7c4dff;
+        }
+
+        .auth-toggle {
+            margin-top: 20px;
+            color: #6200ee;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        /* User info in header */
+        .user-info {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        body.dark-mode .user-info {
+            background: rgba(45, 45, 45, 0.9);
+        }
+
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+
+        /* Sidebar for history */
+        .sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid #ddd;
+            padding: 15px;
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .day-group {
+            margin-bottom: 20px;
+        }
+
+        .day-group h3 {
+            font-size: 1rem;
+            color: #6200ee;
+            margin: 0 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+        }
+
+        .mood-entry {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .mood-entry:hover {
+            background: #e9ecef;
+        }
+
+        body.dark-mode .mood-entry {
+            background: #404040;
+        }
+
+        body.dark-mode .mood-entry:hover {
+            background: #505050;
+        }
+
+        .mood-time {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        body.dark-mode .mood-time {
+            color: #aaa;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            text-align: center;
+            margin-left: 300px; /* space for wider sidebar */
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            margin-top: 80px;
+        }
+
+        .mood-buttons {
+            margin: 20px 0;
+        }
+
+        .mood-buttons button {
+            margin: 10px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            background: #6200ee;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .mood-buttons button:hover {
+            transform: scale(1.05);
+            background: #7c4dff;
+        }
+
+        .quote-box {
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+            min-height: 60px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Music Player */
+        .music-player {
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 2px solid #6200ee;
+            max-width: 400px;
+            transition: background 0.3s, color 0.3s;
+            display: none;
+        }
+
+        .music-player.show {
+            display: block;
+        }
+
+        .music-info {
+            margin-bottom: 15px;
+        }
+
+        .music-info h3 {
+            margin: 0 0 5px 0;
+            color: #6200ee;
+        }
+
+        .music-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        body.dark-mode .music-info p {
+            color: #aaa;
+        }
+
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .play-btn, .stop-btn {
+            background: #6200ee;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .play-btn:hover, .stop-btn:hover {
+            background: #7c4dff;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-slider {
+            width: 80px;
+        }
+
+        /* Dark mode toggle */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            z-index: 1000;
+            gap: 10px;
+        }
+
+        .dark-mode-toggle input {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 34px;
+            transition: background 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .dark-mode-toggle input:checked + .toggle-slider {
+            background: #6200ee;
+        }
+
+        .dark-mode-toggle input:checked + .toggle-slider::before {
+            transform: translateX(26px);
+        }
+
+        .toggle-label {
+            font-weight: 500;
+        }
+
+        /* Hide main content when not authenticated */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.show {
+            display: flex;
+        }
+
+        .auth-container.hide {
+            display: none;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .container {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .main-content {
+                flex-direction: column;
+            }
+
+            .user-info {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+
+            h1 {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-form">
+            <h2 id="authTitle">Login to Mood Tracker</h2>
+            <div class="error-message" id="errorMessage"></div>
+            
+            <div id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Username" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button onclick="login()">Login</button>
+                <div class="auth-toggle" onclick="showRegister()">Don't have an account? Register</div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <input type="text" id="registerUsername" placeholder="Choose Username" required>
+                <input type="email" id="registerEmail" placeholder="Email" required>
+                <input type="password" id="registerPassword" placeholder="Choose Password" required>
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                <button onclick="register()">Register</button>
+                <div class="auth-toggle" onclick="showLogin()">Already have an account? Login</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- User info -->
+        <div class="user-info" id="userInfo">
+            <span>Welcome, <strong id="currentUser"></strong>!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Dark mode toggle -->
+        <label class="dark-mode-toggle">
+            <span class="toggle-label">Dark Mode</span>
+            <input type="checkbox" id="darkModeToggle">
+            <span class="toggle-slider"></span>
+        </label>
+
+        <!-- Sidebar for history -->
+        <div class="sidebar">
+            <h2>Mood History</h2>
+            <div id="moodHistory">
+                <div class="day-group">
+                    <h3>No entries yet</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main container -->
+        <div class="container">
+            <h1>How are you feeling today?</h1>
+            
+            <div class="mood-buttons">
+                <button onclick="selectMood('😊', 'Happy')">😊 Happy</button>
+                <button onclick="selectMood('😢', 'Sad')">😢 Sad</button>
+                <button onclick="selectMood('😌', 'Calm')">😌 Calm</button>
+                <button onclick="selectMood('😡', 'Angry')">😡 Angry</button>
+                <button onclick="selectMood('🎉', 'Excited')">🎉 Excited</button>
+                <button onclick="selectMood('😰', 'Anxious')">😰 Anxious</button>
+            </div>
+
+            <div class="quote-box" id="quoteBox">
+                Select a mood to see an inspiring quote!
+            </div>
+
+            <!-- Music Player -->
+            <div class="music-player" id="musicPlayer">
+                <div class="music-info">
+                    <h3 id="songTitle">♪ Now Playing</h3>
+                    <p id="songDescription">Music for your mood</p>
+                </div>
+                <div class="music-controls">
+                    <button class="play-btn" id="playBtn" onclick="togglePlayback()">
+                        ▶ Play
+                    </button>
+                    <button class="stop-btn" onclick="stopMusic()">
+                        ⏹ Stop
+                    </button>
+                    <div class="volume-control">
+                        <span>🔊</span>
+                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="50" oninput="setVolume(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <audio id="audioPlayer" loop></audio>
+        </div>
+    </div>
+
+    <script>
+        // Simple Web Audio API implementation for mood music
+        let audioContext = null;
+        let currentOscillator = null;
+        let gainNode = null;
+        let isPlaying = false;
+        let musicInterval = null;
+        // Authentication state
+        let currentUser = null;
+        let users = JSON.parse(sessionStorage.getItem('moodTrackerUsers')) || {};
+
+        // Initialize Web Audio Context
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioContext.createGain();
+                gainNode.connect(audioContext.destination);
+                gainNode.gain.value = 0.5; // 50% volume
+            }
+        }
+
+        // Create oscillator with specific frequency
+        function createOscillator(frequency, waveType = 'sine') {
+            if (!audioContext) initAudioContext();
+            
+            const oscillator = audioContext.createOscillator();
+            oscillator.type = waveType;
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.connect(gainNode);
+            return oscillator;
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthState();
+            initializeDarkMode();
+        });
+
+        function checkAuthState() {
+            const sessionUser = sessionStorage.getItem('moodTrackerCurrentUser');
+            if (sessionUser) {
+                currentUser = sessionUser;
+                showMainContent();
+            } else {
+                showAuthContainer();
+            }
+        }
+
+        function showAuthContainer() {
+            document.getElementById('authContainer').classList.remove('hide');
+            document.getElementById('mainContent').classList.remove('show');
+        }
+
+        function showMainContent() {
+            document.getElementById('authContainer').classList.add('hide');
+            document.getElementById('mainContent').classList.add('show');
+            document.getElementById('currentUser').textContent = currentUser;
+            loadUserMoodHistory();
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('authTitle').textContent = 'Login to Mood Tracker';
+            clearError();
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authTitle').textContent = 'Register for Mood Tracker';
+            clearError();
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        function clearError() {
+            document.getElementById('errorMessage').textContent = '';
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                sessionStorage.setItem('moodTrackerCurrentUser', currentUser);
+                showMainContent();
+                clearError();
+                
+                // Clear form fields
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+            } else {
+                showError('Invalid username or password');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !email || !password || !confirmPassword) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (username.length < 3) {
+                showError('Username must be at least 3 characters long');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (users[username]) {
+                showError('Username already exists');
+                return;
+            }
+
+            // Register new user
+            users[username] = {
+                email: email,
+                password: password,
+                moodHistory: []
+            };
+
+            sessionStorage.setItem('moodTrackerUsers', JSON.stringify(users));
+            currentUser = username;
+            sessionStorage.setItem('moodTrackerCurrentUser', currentUser);
+            
+            showMainContent();
+            clearError();
+
+            // Clear form fields
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        function logout() {
+            stopMusic();
+            currentUser = null;
+            sessionStorage.removeItem('moodTrackerCurrentUser');
+            showAuthContainer();
+            showLogin();
+        }
+
+        // Dark mode functionality
+        function initializeDarkMode() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            const savedDarkMode = sessionStorage.getItem('moodTrackerDarkMode');
+            if (savedDarkMode === 'enabled') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    body.classList.add('dark-mode');
+                    sessionStorage.setItem('moodTrackerDarkMode', 'enabled');
+                } else {
+                    body.classList.remove('dark-mode');
+                    sessionStorage.setItem('moodTrackerDarkMode', 'disabled');
+                }
+            });
+        }
+
+        // Mood quotes
+        const quotes = {
+            'Happy': [
+                "Happiness is not something ready-made. It comes from your own actions.",
+                "The purpose of our lives is to be happy. ",
+                "Happiness is a choice, not a result. Nothing will make you happy until you choose to be happy."
+            ],
+            'Sad': [
+                "Tears are words that need to be written.",
+                "The way sadness works is one of the strange riddles of the world.",
+                "Sometimes you need to sit lonely on the floor in a quiet room in order to hear your own voice."
+            ],
+            'Calm': [
+                "Peace comes from within. Do not seek it without.",
+                "Calm mind brings inner strength and self-confidence.",
+                "In the midst of movement and chaos, keep stillness inside of you."
+            ],
+            'Angry': [
+                "Anger is an acid that can do more harm to the vessel in which it is stored than to anything on which it is poured.",
+                "The best fighter is never angry. - Lao Tzu",
+                "When you are offended at any man's fault, turn to yourself and study your own failings."
+            ],
+            'Excited': [
+                "The way to get started is to quit talking and begin doing.",
+                "Enthusiasm is electricity. It's the fire that lights the fuse.",
+                "Nothing great was ever achieved without enthusiasm."
+            ],
+            'Anxious': [
+                "You have been assigned this mountain to show others it can be moved.",
+                "Anxiety is the handmaiden of creativity.",
+                "What lies behind us and what lies before us are tiny matters compared to what lies within us."
+            ]
+        };
+
+        // Music patterns for each mood with frequencies (Hz)
+        const moodMusic = {
+            'Happy': {
+                title: '♪ Uplifting Melody',
+                description: 'Bright and cheerful tunes to match your happiness',
+                frequencies: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25], // C5, E5, G5, C6, G5, E5
+                tempo: 500, // milliseconds between notes
+                waveType: 'triangle'
+            },
+            'Sad': {
+                title: '♪ Gentle Reflection',
+                description: 'Soft, contemplative music for your feelings',
+                frequencies: [220.00, 246.94, 293.66, 329.63, 220.00, 246.94], // A3, B3, D4, E4, A3, B3
+                tempo: 800,
+                waveType: 'sine'
+            },
+            'Calm': {
+                title: '♪ Peaceful Harmony',
+                description: 'Tranquil sounds to enhance your serenity',
+                frequencies: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63], // C4, E4, G4, C5, G4, E4
+                tempo: 700,
+                waveType: 'sine'
+            },
+            'Angry': {
+                title: '♪ Intense Rhythms',
+                description: 'Powerful beats to channel your energy',
+                frequencies: [146.83, 196.00, 233.08, 293.66, 146.83, 196.00], // D3, G3, Bb3, D4, D3, G3
+                tempo: 400,
+                waveType: 'sawtooth'
+            },
+            'Excited': {
+                title: '♪ Energetic Beats',
+                description: 'Dynamic music that matches your excitement',
+                frequencies: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99], // C5, D5, E5, G5, A5, G5
+                tempo: 300,
+                waveType: 'square'
+            },
+            'Anxious': {
+                title: '♪ Soothing Waves',
+                description: 'Calming melodies to help ease your mind',
+                frequencies: [349.23, 392.00, 440.00, 349.23, 293.66, 392.00], // F4, G4, A4, F4, D4, G4
+                tempo: 600,
+                waveType: 'triangle'
+            }
+        };
+
+        async function selectMood(emoji, mood) {
+            if (!currentUser) return;
+
+            const quoteBox = document.getElementById('quoteBox');
+            const moodQuotes = quotes[mood];
+            const randomQuote = moodQuotes[Math.floor(Math.random() * moodQuotes.length)];
+            
+            quoteBox.innerHTML = `<strong>${emoji} ${mood}</strong><br><br>"${randomQuote}"`;
+            
+            // Add to user's history with timestamp
+            const now = new Date();
+            const dateKey = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            const timeStamp = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            const userMoodHistory = users[currentUser].moodHistory || [];
+            
+            // Add new entry
+            userMoodHistory.unshift({ 
+                date: dateKey, 
+                time: timeStamp,
+                mood: mood, 
+                emoji: emoji,
+                timestamp: now.getTime()
+            });
+            
+            // Keep only last 50 entries
+            users[currentUser].moodHistory = userMoodHistory.slice(0, 50);
+            
+            // Save to storage
+            sessionStorage.setItem('moodTrackerUsers', JSON.stringify(users));
+            
+            updateHistoryDisplay();
+            
+            // Play mood-based music
+            playMoodMusic(mood);
+        }
+
+        function playMoodMusic(mood) {
+            const musicInfo = moodMusic[mood];
+            if (!musicInfo) return;
+
+            // Initialize audio context on user interaction
+            initAudioContext();
+            
+            // Resume audio context if suspended
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            // Stop current music
+            stopMusic();
+
+            // Update UI
+            document.getElementById('songTitle').textContent = musicInfo.title;
+            document.getElementById('songDescription').textContent = musicInfo.description;
+            document.getElementById('musicPlayer').classList.add('show');
+
+            // Start playing the melody
+            let noteIndex = 0;
+            
+            function playNextNote() {
+                if (!isPlaying) return;
+                
+                const frequency = musicInfo.frequencies[noteIndex % musicInfo.frequencies.length];
+                
+                // Create and play oscillator for this note
+                const oscillator = createOscillator(frequency, musicInfo.waveType);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.3); // Note duration
+                
+                noteIndex++;
+            }
+
+            isPlaying = true;
+            playNextNote(); // Play first note immediately
+            musicInterval = setInterval(playNextNote, musicInfo.tempo);
+            
+            document.getElementById('playBtn').innerHTML = '⏸ Pause';
+        }
+
+        function togglePlayback() {
+            if (isPlaying) {
+                clearInterval(musicInterval);
+                isPlaying = false;
+                document.getElementById('playBtn').innerHTML = '▶ Play';
+            } else {
+                const musicPlayer = document.getElementById('musicPlayer');
+                if (musicPlayer.classList.contains('show')) {
+                    // Get current mood from the song title
+                    const songTitle = document.getElementById('songTitle').textContent;
+                    for (const [mood, info] of Object.entries(moodMusic)) {
+                        if (info.title === songTitle) {
+                            playMoodMusic(mood);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        function stopMusic() {
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+            if (currentOscillator) {
+                try {
+                    currentOscillator.stop();
+                } catch (e) {
+                    // Oscillator already stopped
+                }
+                currentOscillator = null;
+            }
+            isPlaying = false;
+            document.getElementById('playBtn').innerHTML = '▶ Play';
+            document.getElementById('musicPlayer').classList.remove('show');
+        }
+
+        function setVolume(value) {
+            if (gainNode) {
+                gainNode.gain.value = value / 100;
+            }
+        }
+
+        function loadUserMoodHistory() {
+            if (currentUser && users[currentUser]) {
+                updateHistoryDisplay();
+            }
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('moodHistory');
+            historyContainer.innerHTML = '';
+            
+            const userHistory = users[currentUser]?.moodHistory || [];
+            
+            if (userHistory.length === 0) {
+                historyContainer.innerHTML = '<div class="day-group"><h3>No entries yet</h3></div>';
+                return;
+            }
+
+            // Group entries by date
+            const groupedHistory = {};
+            userHistory.forEach(entry => {
+                if (!groupedHistory[entry.date]) {
+                    groupedHistory[entry.date] = [];
+                }
+                groupedHistory[entry.date].push(entry);
+            });
+
+            // Create day groups
+            Object.keys(groupedHistory).forEach(date => {
+                const dayGroup = document.createElement('div');
+                dayGroup.className = 'day-group';
+                
+                const dayHeader = document.createElement('h3');
+                dayHeader.textContent = date;
+                dayGroup.appendChild(dayHeader);
+
+                groupedHistory[date].forEach(entry => {
+                    const moodEntry = document.createElement('div');
+                    moodEntry.className = 'mood-entry';
+                    moodEntry.innerHTML = `
+                        <span>${entry.emoji}</span>
+                        <span>${entry.mood}</span>
+                        <span class="mood-time">${entry.time}</span>
+                    `;
+                    
+                    // Add click handler to replay mood music
+                    moodEntry.onclick = () => playMoodMusic(entry.mood);
+                    
+                    dayGroup.appendChild(moodEntry);
+                });
+
+                historyContainer.appendChild(dayGroup);
+            });
+        }
+
+        // Handle Enter key for forms
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginForm').style.display !== 'none') {
+                    login();
+                } else if (document.getElementById('registerForm').style.display !== 'none') {
+                    register();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+                    
